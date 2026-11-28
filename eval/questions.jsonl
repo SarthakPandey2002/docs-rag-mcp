@@ -1,0 +1,32 @@
+{"id": "q01", "question": "How do I declare a path parameter with a type?", "expected_sources": ["tutorial/path-params.md"]}
+{"id": "q02", "question": "How can I make a query parameter optional with a default value?", "expected_sources": ["tutorial/query-params.md"]}
+{"id": "q03", "question": "validate the maximum length of a query string parameter", "expected_sources": ["tutorial/query-params-str-validations.md"]}
+{"id": "q04", "question": "How do I receive a JSON request body using a Pydantic model?", "expected_sources": ["tutorial/body.md"]}
+{"id": "q05", "question": "restrict a path parameter to numbers greater than zero", "expected_sources": ["tutorial/path-params-numeric-validations.md"]}
+{"id": "q06", "question": "How do I read cookies sent by the client?", "expected_sources": ["tutorial/cookie-params.md"]}
+{"id": "q07", "question": "read a custom header value in my endpoint", "expected_sources": ["tutorial/header-params.md"]}
+{"id": "q08", "question": "return a user without the password field in the response", "expected_sources": ["tutorial/response-model.md", "tutorial/extra-models.md"]}
+{"id": "q09", "question": "How do I set the status code to 201 for a created item?", "expected_sources": ["tutorial/response-status-code.md"]}
+{"id": "q10", "question": "How do I upload a file?", "expected_sources": ["tutorial/request-files.md"]}
+{"id": "q11", "question": "receive form fields like username and password instead of JSON", "expected_sources": ["tutorial/request-forms.md"]}
+{"id": "q12", "question": "return a 404 error from my endpoint", "expected_sources": ["tutorial/handling-errors.md"]}
+{"id": "q13", "question": "What is dependency injection and how do I use Depends?", "expected_sources": ["tutorial/dependencies/index.md"]}
+{"id": "q14", "question": "use a class as a dependency", "expected_sources": ["tutorial/dependencies/classes-as-dependencies.md"]}
+{"id": "q15", "question": "run cleanup code after the response using a dependency with yield", "expected_sources": ["tutorial/dependencies/dependencies-with-yield.md"]}
+{"id": "q16", "question": "implement OAuth2 password flow with a bearer token", "expected_sources": ["tutorial/security/simple-oauth2.md", "tutorial/security/first-steps.md"]}
+{"id": "q17", "question": "hash passwords and create JWT access tokens", "expected_sources": ["tutorial/security/oauth2-jwt.md"]}
+{"id": "q18", "question": "How do I enable CORS?", "expected_sources": ["tutorial/cors.md"]}
+{"id": "q19", "question": "add custom middleware that runs on every request", "expected_sources": ["tutorial/middleware.md"]}
+{"id": "q20", "question": "run a task in the background after returning a response", "expected_sources": ["tutorial/background-tasks.md"]}
+{"id": "q21", "question": "connect to a SQL database with SQLModel", "expected_sources": ["tutorial/sql-databases.md"]}
+{"id": "q22", "question": "split my application into multiple files using APIRouter", "expected_sources": ["tutorial/bigger-applications.md"]}
+{"id": "q23", "question": "write tests for my endpoints with TestClient", "expected_sources": ["tutorial/testing.md"]}
+{"id": "q24", "question": "create a WebSocket endpoint", "expected_sources": ["advanced/websockets.md"]}
+{"id": "q25", "question": "run code on application startup and shutdown with lifespan", "expected_sources": ["advanced/events.md"]}
+{"id": "q26", "question": "package and deploy my app with Docker", "expected_sources": ["deployment/docker.md"]}
+{"id": "q27", "question": "when should I use async def instead of a normal def?", "expected_sources": ["async.md"]}
+{"id": "q28", "question": "load configuration from environment variables with pydantic settings", "expected_sources": ["advanced/settings.md"]}
+{"id": "q29", "question": "my app is behind a proxy with a path prefix, what is root_path?", "expected_sources": ["advanced/behind-a-proxy.md"]}
+{"id": "q30", "question": "serve static files such as images or CSS", "expected_sources": ["tutorial/static-files.md"]}
+{"id": "q31", "question": "override a dependency while testing", "expected_sources": ["advanced/testing-dependencies.md"]}
+{"id": "q32", "question": "run multiple worker processes in production", "expected_sources": ["deployment/server-workers.md"]}
