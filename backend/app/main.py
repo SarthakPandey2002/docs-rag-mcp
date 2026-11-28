@@ -1,9 +1,17 @@
 ﻿import psycopg
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 
 app = FastAPI(title="docs-rag-mcp")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/health")
@@ -58,3 +66,4 @@ def health_db() -> dict:
             },
         )
     return {"status": "ok", "pgvector": ext[0] if ext else None}
+
