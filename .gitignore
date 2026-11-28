@@ -7,3 +7,6 @@ __pycache__/
 node_modules/
 .next/
 .DS_Store
+
+# downloaded corpus (re-fetch with the ingestion script)
+data/
