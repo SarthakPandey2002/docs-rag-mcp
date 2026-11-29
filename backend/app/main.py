@@ -13,6 +13,7 @@ from app.embeddings.base import EmbeddingError
 from app.embeddings.gemini import GeminiEmbedder
 from app.llm.groq import GroqClient, LLMError
 from app.rag.answer import answer_question
+from app.websearch.tavily import TavilyClient
 from app.ratelimit import RateLimiter
 
 EMBEDDING_MODEL = "gemini-embedding-2"
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
     app.state.pool = None
     app.state.embedder = None
     app.state.llm = None
+    app.state.web = TavilyClient(settings.tavily_api_key) if settings.tavily_api_key else None
     if settings.database_url:
         pool = ConnectionPool(
             settings.database_url,
@@ -135,7 +137,7 @@ def ask(body: AskRequest, request: Request) -> dict:
         raise HTTPException(status_code=429, detail=msg)
     try:
         with state.pool.connection() as conn:
-            a = answer_question(conn, state.embedder, state.llm, body.question.strip())
+            a = answer_question(conn, state.embedder, state.llm, body.question.strip(), web=state.web)
     except (LLMError, EmbeddingError):
         raise HTTPException(
             status_code=503, detail="The language model or embedding service is busy. Try again shortly."
@@ -154,6 +156,7 @@ def ask(body: AskRequest, request: Request) -> dict:
         "answer": a.answer,
         "abstained": a.abstained,
         "reason": a.reason,
+        "source_type": a.source_type,
         "sources": sources,
         # Only suggest pages when the model judged a near-miss; for unrelated questions they are noise.
         # Shown for near-misses, and for answers that came back without a valid citation.

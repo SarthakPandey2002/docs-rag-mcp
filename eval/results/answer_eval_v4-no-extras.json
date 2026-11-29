@@ -1,0 +1,58 @@
+{
+  "pipeline": "v4-no-extras",
+  "in_scope_questions": 61,
+  "out_of_scope_questions": 12,
+  "errors": 1,
+  "answered_in_scope": 61,
+  "false_refusals": [],
+  "cited_ok": 61,
+  "cited_page_hit": 59,
+  "key_facts_ok": 60,
+  "answers_with_unseen_example_names": 7,
+  "answers_with_unseen_api_names": 2,
+  "out_of_scope_refused": 12,
+  "out_of_scope_not_refused": [],
+  "latency_ms_median": 2019,
+  "latency_ms_p95": 5972,
+  "models_used": {
+    "openai/gpt-oss-20b": 36,
+    "openai/gpt-oss-120b": 1,
+    "qwen/qwen3.8-27b": 24
+  },
+  "judge": {
+    "sampled": 20,
+    "scored": 20,
+    "fully_supported": 14,
+    "flagged": {
+      "q10": [
+        "The parameter must be annotated with File() so FastAPI knows it is a file field"
+      ],
+      "q26": [
+        "Command 'docker build -t my-fastapi-app .' is not present in sources",
+        "Command 'docker run -d -p 80:80 my-fastapi-app' is not present in sources"
+      ],
+      "h11": [
+        "FastAPI automatically exposes the specification at /openapi.json",
+        "Run your FastAPI app locally using uvicorn main:app",
+        "Export the spec using curl command",
+        "Import the generated client in your frontend or other services"
+      ],
+      "q14": [
+        "Claim that constructor parameters become dependency input parameters is not explicitly stated in sources",
+        "Claim that FastAPI resolves constructor arguments from path, header, etc. is not supported by sources",
+        "Claim that the pattern works for any class whose constructor parameters can be resolved is not supported",
+        "Claim that the same approach applies to security utilities by replacing the class is not supported"
+      ],
+      "h25": [
+        "Claim that the entire docstring is taken and displayed in the documentation"
+      ],
+      "q16": [
+        "FastAPI automatically adds the WWW-Authenticate header when returning a 401 error",
+        "Code snippet is taken directly from the tutorial sources",
+        "OAuth2PasswordBearer dependency validates the bearer token",
+        "Specific code implementation details like bcrypt and fake_users_db are not in sources"
+      ]
+    },
+    "note": "judge model is from the same family as the answerer; treat as a rough signal"
+  }
+}

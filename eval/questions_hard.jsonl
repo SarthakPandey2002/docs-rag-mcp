@@ -6,7 +6,7 @@
 {"id": "h06", "question": "include_router prefix and tags", "expected_sources": ["tutorial/bigger-applications.md"], "check_terms": ["include_router"]}
 {"id": "h07", "question": "StreamingResponse for large files", "expected_sources": ["advanced/custom-response.md"], "check_terms": ["StreamingResponse"]}
 {"id": "h08", "question": "include_in_schema=False", "expected_sources": ["advanced/path-operation-advanced-configuration.md"], "check_terms": ["include_in_schema"]}
-{"id": "h09", "question": "only logged in users should be able to call this endpoint", "expected_sources": ["tutorial/security/first-steps.md", "tutorial/security/get-current-user.md"], "check_terms": ["current user"]}
+{"id": "h09", "question": "only logged in users should be able to call this endpoint", "expected_sources": ["tutorial/security/first-steps.md", "tutorial/security/get-current-user.md"], "check_terms": ["current user", "current_user"]}
 {"id": "h10", "question": "my endpoint is slow because it blocks while waiting on the database", "expected_sources": ["async.md"], "check_terms": ["blocking", "database"]}
 {"id": "h11", "question": "generate a client library for my API automatically", "expected_sources": ["advanced/generate-clients.md"], "check_terms": ["client"]}
 {"id": "h12", "question": "show that an endpoint can also return 404 in the OpenAPI docs", "expected_sources": ["advanced/additional-responses.md"], "check_terms": ["404"]}

@@ -1,0 +1,23 @@
+{
+  "pipeline": "v3-partial-answers",
+  "in_scope_questions": 62,
+  "out_of_scope_questions": 12,
+  "errors": 0,
+  "answered_in_scope": 61,
+  "false_refusals": [
+    "h20"
+  ],
+  "cited_ok": 60,
+  "cited_page_hit": 59,
+  "key_facts_ok": 61,
+  "answers_with_unseen_example_names": 11,
+  "answers_with_unseen_api_names": 4,
+  "out_of_scope_refused": 12,
+  "out_of_scope_not_refused": [],
+  "latency_ms_median": 1979,
+  "latency_ms_p95": 5544,
+  "models_used": {
+    "openai/gpt-oss-20b": 18,
+    "openai/gpt-oss-120b": 43
+  }
+}

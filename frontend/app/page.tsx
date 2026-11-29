@@ -15,7 +15,8 @@ type Source = { n: number; title: string; url: string };
 type AskResult = {
   answer: string;
   abstained: boolean;
-  reason: "answered" | "low_similarity" | "model_not_in_docs";
+  reason: "answered" | "low_similarity" | "model_not_in_docs" | "web_fallback";
+  source_type?: "docs" | "web";
   sources: Source[];
   closest: Source[];
   uncited?: boolean;
@@ -159,6 +160,12 @@ export default function Home() {
 
         {state.kind === "done" && (
           <div className="rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+            {state.result.source_type === "web" && (
+              <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                Not covered in the official FastAPI docs. This answer is based on web search results,
+                so double-check it.
+              </p>
+            )}
             {state.result.abstained ? (
               <p className="text-zinc-700 dark:text-zinc-300">{state.result.answer}</p>
             ) : (
@@ -193,7 +200,10 @@ export default function Home() {
                 related pages below.
               </p>
             )}
-            <SourceList title="Sources" items={state.result.sources} />
+            <SourceList
+              title={state.result.source_type === "web" ? "Web sources" : "Sources"}
+              items={state.result.sources}
+            />
             <SourceList
               title={state.result.uncited ? "Related pages" : "Closest pages"}
               items={state.result.closest}

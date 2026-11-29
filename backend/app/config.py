@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"
     groq_fallback_model: str = "openai/gpt-oss-20b"
     groq_fallback_model_2: str = "qwen/qwen3.8-27b"
+    tavily_api_key: str = ""
     # Comma-separated list of browser origins allowed to call the API.
     cors_origins: str = "http://localhost:3000"
 
