@@ -1,5 +1,6 @@
-﻿fastapi
+fastapi
 uvicorn[standard]
 pydantic-settings
 psycopg[binary,pool]
 httpx
+mcp>=2,<3

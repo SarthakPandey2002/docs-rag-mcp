@@ -1,4 +1,4 @@
-"""Create the schema and load chunks + cached embeddings into Postgres.
+﻿"""Create the schema and load chunks + cached embeddings into Postgres.
 
 Idempotent: reruns update changed chunks and delete chunks that no longer exist.
 Run from backend/:  .venv\\Scripts\\python scripts\\load_chunks.py [--model gemini-embedding-2]
@@ -18,12 +18,13 @@ REPO = Path(__file__).resolve().parents[2]
 SCHEMA = Path(__file__).resolve().parents[1] / "app" / "db" / "schema.sql"
 
 UPSERT = """
-insert into chunks (id, source, url, heading_path, content, content_hash, has_code, embedding, embedding_model)
-values (%(id)s, %(source)s, %(url)s, %(heading_path)s, %(content)s, %(content_hash)s, %(has_code)s,
+insert into chunks (id, source, url, heading_path, content, content_hash, has_code, position, embedding, embedding_model)
+values (%(id)s, %(source)s, %(url)s, %(heading_path)s, %(content)s, %(content_hash)s, %(has_code)s, %(position)s,
         %(embedding)s::vector, %(embedding_model)s)
 on conflict (id) do update set
     source = excluded.source, url = excluded.url, heading_path = excluded.heading_path,
     content = excluded.content, content_hash = excluded.content_hash, has_code = excluded.has_code,
+    position = excluded.position,
     embedding = excluded.embedding, embedding_model = excluded.embedding_model
 """
 
@@ -46,11 +47,16 @@ def main() -> int:
         print(f"{len(missing)} chunks have no cached embedding for {model_name}; run the bake-off first")
         return 1
 
+    seen: dict[str, int] = {}
+    positions = []
+    for c in chunks:  # chunks.jsonl is written in page order, so a running count per page is the position
+        positions.append(seen.get(c["source"], 0))
+        seen[c["source"]] = positions[-1] + 1
     rows = [
-        {"id": c["id"], "source": c["source"], "url": c["url"], "heading_path": c["heading_path"],
+        {"position": positions[i], "id": c["id"], "source": c["source"], "url": c["url"], "heading_path": c["heading_path"],
          "content": c["text"], "content_hash": c["content_hash"], "has_code": c["has_code"],
          "embedding": to_vector_literal(vectors[c["content_hash"]]), "embedding_model": model_name}
-        for c in chunks
+        for i, c in enumerate(chunks)
     ]
     with psycopg.connect(settings.database_url, connect_timeout=15) as conn:
         conn.execute(SCHEMA.read_text(encoding="utf-8"))
@@ -66,3 +72,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

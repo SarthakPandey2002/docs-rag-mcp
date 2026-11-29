@@ -1,4 +1,4 @@
-﻿from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
+from app import mcp_server
 from app.cache import TTLCache
 from app.config import settings
 from app.embeddings.base import EmbeddingError
@@ -16,6 +17,9 @@ from app.ratelimit import RateLimiter
 
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_DIMS = 768
+
+# Built at import time: the session manager only exists after the HTTP app is created.
+mcp_asgi = mcp_server.build_mcp_app()
 
 
 @asynccontextmanager
@@ -45,7 +49,10 @@ async def lifespan(app: FastAPI):
             settings.groq_fallback_model,
             settings.groq_fallback_model_2,
         )
-    yield
+    mcp_server.deps.pool = app.state.pool
+    mcp_server.deps.embedder = app.state.embedder
+    async with mcp_server.mcp.session_manager.run():
+        yield
     if app.state.pool:
         app.state.pool.close()
 
@@ -160,3 +167,6 @@ def ask(body: AskRequest, request: Request) -> dict:
         state.cache.put(cache_key, result)
     return result
 
+
+# MCP (streamable HTTP at /mcp). Mounted last so every route above takes priority.
+app.mount("/", mcp_asgi)
