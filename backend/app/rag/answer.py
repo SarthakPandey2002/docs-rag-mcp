@@ -26,12 +26,52 @@ SYSTEM_PROMPT = f"""You answer questions about the FastAPI documentation using O
 
 Rules:
 - Base every statement on the sources. Do not use outside knowledge, even if you know the answer.
-- Cite sources inline like [1] or [2][3] right after the statement they support.
-- Include short code examples from the sources when they help, in fenced code blocks, and cite them.
+- Every paragraph and every bullet of explanation MUST end with a citation in plain square brackets, like [1] or [2][3]. Use only the source numbers you were given. Never use any other bracket style.
+- Put a citation right after each code block too, on its own line, like: [1]
+- Include short code examples from the sources when they help, in fenced code blocks.
 - If the sources do not contain enough information to answer the question, reply with exactly: {NOT_IN_DOCS}
-- Be concise. No preamble."""
+- Be concise. No preamble.
+
+Example of the expected style:
+You enable it by adding the middleware to the app [1].
+- Origins are listed in `allow_origins` [2]."""
+
+CITE_REMINDER = (
+    "Your previous answer had no citations. Rewrite it using the same sources, ending every "
+    "paragraph, bullet and code block with plain bracket citations like [1] or [2][3]."
+)
 
 _CITE_RE = re.compile(r"\[(\d+)\]")
+_MULTI_CITE_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)+)\]")
+_FULLWIDTH_CITE_RE = re.compile(r"[【\[]\s*(\d+)\s*[】\]]")
+_FENCE_SPLIT_RE = re.compile(r"(```.*?```)", re.S)
+
+
+def normalize_citations(text: str) -> str:
+    """Map [1, 2] and fullwidth variants onto the standard [1][2] form (outside code blocks)."""
+    parts = _FENCE_SPLIT_RE.split(text)
+    for i in range(0, len(parts), 2):  # even indexes are prose; odd indexes are code fences
+        part = _MULTI_CITE_RE.sub(
+            lambda m: "".join(f"[{n.strip()}]" for n in m.group(1).split(",")), parts[i]
+        )
+        parts[i] = _FULLWIDTH_CITE_RE.sub(lambda m: f"[{m.group(1)}]", part)
+    return "".join(parts)
+
+
+def extract_citations(text: str, valid: set[int]) -> tuple[str, list[int]]:
+    """Return (text without invalid markers, valid citation numbers in order of appearance)."""
+    order: list[int] = []
+    parts = _FENCE_SPLIT_RE.split(text)
+    for i in range(0, len(parts), 2):  # prose only: `[0]` inside code is not a citation
+        def keep(m: re.Match) -> str:
+            n = int(m.group(1))
+            if n in valid:
+                if n not in order:
+                    order.append(n)
+                return m.group(0)
+            return ""
+        parts[i] = _CITE_RE.sub(keep, parts[i])
+    return "".join(parts), order
 
 
 @dataclass
@@ -93,14 +133,27 @@ def answer_question(
                       "low_similarity", retrieved=retrieved, top_score=top, timings_ms=timings)
 
     t0 = time.perf_counter()
-    text = llm.chat(
-        [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Sources:\n\n{_context(hits)}\n\nQuestion: {question}"},
-        ]
-    )
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": f"Sources:\n\n{_context(hits)}\n\nQuestion: {question}\n\n"
+            "Remember: end every paragraph, bullet and code block with a citation like [1].",
+        },
+    ]
+    valid_numbers = {c.n for c in retrieved}
+    text = normalize_citations(llm.chat(messages))
+    cleaned, order = extract_citations(text, valid_numbers)
+    retried = False
+    if not order and not text.strip().startswith(NOT_IN_DOCS):
+        # The model skipped citations: one corrective retry before giving up.
+        retried = True
+        messages += [{"role": "assistant", "content": text}, {"role": "user", "content": CITE_REMINDER}]
+        text = normalize_citations(llm.chat(messages))
+        cleaned, order = extract_citations(text, valid_numbers)
     timings["llm"] = int((time.perf_counter() - t0) * 1000)
     timings["total"] = int((time.perf_counter() - t) * 1000)
+    timings["retried"] = int(retried)
 
     if text.strip().startswith(NOT_IN_DOCS):
         return Answer(question, "The FastAPI docs don't seem to cover this directly. "
@@ -108,13 +161,7 @@ def answer_question(
                       retrieved=retrieved, top_score=top, model=llm.last_model_used, timings_ms=timings)
 
     valid = {c.n: c for c in retrieved}
-    order: list[int] = []
-    for m in _CITE_RE.finditer(text):
-        n = int(m.group(1))
-        if n in valid and n not in order:
-            order.append(n)
-    # Remove markers that point at sources we never provided.
-    text = _CITE_RE.sub(lambda m: m.group(0) if int(m.group(1)) in valid else "", text)
+    text = cleaned  # markers pointing at sources we never provided are already removed
     return Answer(question, text, False, "answered", citations=[valid[n] for n in order],
                   retrieved=retrieved, top_score=top, model=llm.last_model_used,
                   timings_ms=timings, uncited=not order)

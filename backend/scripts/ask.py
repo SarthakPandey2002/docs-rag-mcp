@@ -1,4 +1,4 @@
-"""Ask the docs a question from the command line.
+﻿"""Ask the docs a question from the command line.
 
 Run from backend/:  .venv\\Scripts\\python scripts\\ask.py "How do I enable CORS?"
 """
@@ -19,7 +19,8 @@ def main() -> int:
         print('usage: ask.py "your question"')
         return 1
     embedder = GeminiEmbedder("gemini-embedding-2", settings.embedding_api_key, dims=768)
-    llm = GroqClient(settings.groq_api_key, settings.groq_model, settings.groq_fallback_model)
+    llm = GroqClient(settings.groq_api_key, settings.groq_model, settings.groq_fallback_model,
+                      settings.groq_fallback_model_2)
     with psycopg.connect(settings.database_url, connect_timeout=15) as conn:
         a = answer_question(conn, embedder, llm, " ".join(sys.argv[1:]))
     print(f"[{a.reason}] top similarity {a.top_score:.3f} | model {a.model or '-'} | {a.timings_ms}\n")
@@ -36,3 +37,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -18,6 +18,8 @@ type AskResult = {
   reason: "answered" | "low_similarity" | "model_not_in_docs";
   sources: Source[];
   closest: Source[];
+  uncited?: boolean;
+  cached?: boolean;
   model: string;
   timings_ms: Record<string, number>;
 };
@@ -185,11 +187,23 @@ export default function Home() {
                 </ReactMarkdown>
               </div>
             )}
+            {state.result.uncited && (
+              <p className="mt-4 text-sm text-amber-700 dark:text-amber-400">
+                This answer could not be tied to specific sections, so double-check it against the
+                related pages below.
+              </p>
+            )}
             <SourceList title="Sources" items={state.result.sources} />
-            <SourceList title="Closest pages" items={state.result.closest} />
+            <SourceList
+              title={state.result.uncited ? "Related pages" : "Closest pages"}
+              items={state.result.closest}
+            />
             <p className="mt-5 text-xs text-zinc-500">
-              {state.result.model ? `${state.result.model} · ` : ""}
-              {state.result.timings_ms.total ?? state.result.timings_ms.search} ms
+              {state.result.cached
+                ? "Saved answer (asked recently)"
+                : `${state.result.model ? `${state.result.model} · ` : ""}${
+                    state.result.timings_ms.total ?? state.result.timings_ms.search
+                  } ms`}
             </p>
           </div>
         )}

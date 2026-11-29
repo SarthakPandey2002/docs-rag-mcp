@@ -14,11 +14,13 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
     groq_fallback_model: str = "openai/gpt-oss-20b"
+    groq_fallback_model_2: str = "qwen/qwen3.8-27b"
     # Comma-separated list of browser origins allowed to call the API.
     cors_origins: str = "http://localhost:3000"
 
 
 settings = Settings()
+
 
 
 

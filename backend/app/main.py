@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
+from app.cache import TTLCache
 from app.config import settings
 from app.embeddings.base import EmbeddingError
 from app.embeddings.gemini import GeminiEmbedder
@@ -20,6 +21,7 @@ EMBEDDING_DIMS = 768
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.limiter = RateLimiter()
+    app.state.cache = TTLCache()
     app.state.pool = None
     app.state.embedder = None
     app.state.llm = None
@@ -37,7 +39,12 @@ async def lifespan(app: FastAPI):
     if settings.embedding_api_key:
         app.state.embedder = GeminiEmbedder(EMBEDDING_MODEL, settings.embedding_api_key, dims=EMBEDDING_DIMS)
     if settings.groq_api_key:
-        app.state.llm = GroqClient(settings.groq_api_key, settings.groq_model, settings.groq_fallback_model)
+        app.state.llm = GroqClient(
+            settings.groq_api_key,
+            settings.groq_model,
+            settings.groq_fallback_model,
+            settings.groq_fallback_model_2,
+        )
     yield
     if app.state.pool:
         app.state.pool.close()
@@ -107,6 +114,10 @@ def ask(body: AskRequest, request: Request) -> dict:
     state = request.app.state
     if not (state.pool and state.embedder and state.llm):
         raise HTTPException(status_code=503, detail="service not configured")
+    cache_key = " ".join(body.question.lower().split())
+    cached = state.cache.get(cache_key)
+    if cached is not None:
+        return {**cached, "cached": True}
     limited = state.limiter.check(_client_ip(request))
     if limited:
         msg = (
@@ -132,13 +143,20 @@ def ask(body: AskRequest, request: Request) -> dict:
         if c.url not in seen:
             seen.add(c.url)
             sources.append(cite(c))
-    return {
+    result = {
         "answer": a.answer,
         "abstained": a.abstained,
         "reason": a.reason,
         "sources": sources,
         # Only suggest pages when the model judged a near-miss; for unrelated questions they are noise.
-        "closest": [cite(c) for c in a.retrieved[:3]] if a.reason == "model_not_in_docs" else [],
+        # Shown for near-misses, and for answers that came back without a valid citation.
+        "closest": [cite(c) for c in a.retrieved[:3]] if (a.reason == "model_not_in_docs" or a.uncited) else [],
+        "uncited": a.uncited,
         "model": a.model,
         "timings_ms": a.timings_ms,
+        "cached": False,
     }
+    if not a.uncited:  # never cache an answer that failed the citation check
+        state.cache.put(cache_key, result)
+    return result
+
