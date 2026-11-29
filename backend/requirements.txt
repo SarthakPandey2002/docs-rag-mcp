@@ -1,5 +1,5 @@
 ﻿fastapi
 uvicorn[standard]
 pydantic-settings
-psycopg[binary]
+psycopg[binary,pool]
 httpx

@@ -11,10 +11,14 @@ class Settings(BaseSettings):
 
     database_url: str = ""
     embedding_api_key: str = ""
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_fallback_model: str = "openai/gpt-oss-20b"
     # Comma-separated list of browser origins allowed to call the API.
     cors_origins: str = "http://localhost:3000"
 
 
 settings = Settings()
+
 
 

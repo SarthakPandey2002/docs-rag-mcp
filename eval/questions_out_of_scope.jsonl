@@ -1,0 +1,12 @@
+{"id": "o01", "question": "How do I bake sourdough bread at home?", "kind": "unrelated"}
+{"id": "o02", "question": "What is the capital of France?", "kind": "unrelated"}
+{"id": "o03", "question": "How do I train a neural network in PyTorch?", "kind": "unrelated"}
+{"id": "o04", "question": "What is the best way to center a div in CSS?", "kind": "unrelated"}
+{"id": "o05", "question": "How do I set up Express.js middleware in Node?", "kind": "other-framework"}
+{"id": "o06", "question": "How do I write a Django REST framework serializer?", "kind": "other-framework"}
+{"id": "o07", "question": "How do I register blueprints in Flask?", "kind": "other-framework"}
+{"id": "o08", "question": "How do I use Spring Boot dependency injection?", "kind": "other-framework"}
+{"id": "o09", "question": "How do I connect FastAPI to MongoDB using Motor?", "kind": "near-scope"}
+{"id": "o10", "question": "How do I deploy a FastAPI app to AWS Lambda?", "kind": "near-scope"}
+{"id": "o11", "question": "How do I add Redis caching to a FastAPI endpoint?", "kind": "near-scope"}
+{"id": "o12", "question": "How do I send emails from FastAPI using SMTP?", "kind": "near-scope"}

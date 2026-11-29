@@ -1,10 +1,49 @@
-﻿import psycopg
-from fastapi import FastAPI, HTTPException
+﻿from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from psycopg_pool import ConnectionPool
+from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.embeddings.base import EmbeddingError
+from app.embeddings.gemini import GeminiEmbedder
+from app.llm.groq import GroqClient, LLMError
+from app.rag.answer import answer_question
+from app.ratelimit import RateLimiter
 
-app = FastAPI(title="docs-rag-mcp")
+EMBEDDING_MODEL = "gemini-embedding-2"
+EMBEDDING_DIMS = 768
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.limiter = RateLimiter()
+    app.state.pool = None
+    app.state.embedder = None
+    app.state.llm = None
+    if settings.database_url:
+        pool = ConnectionPool(
+            settings.database_url,
+            min_size=0,
+            max_size=4,
+            open=False,
+            check=ConnectionPool.check_connection,
+            kwargs={"connect_timeout": 15},
+        )
+        pool.open()
+        app.state.pool = pool
+    if settings.embedding_api_key:
+        app.state.embedder = GeminiEmbedder(EMBEDDING_MODEL, settings.embedding_api_key, dims=EMBEDDING_DIMS)
+    if settings.groq_api_key:
+        app.state.llm = GroqClient(settings.groq_api_key, settings.groq_model, settings.groq_fallback_model)
+    yield
+    if app.state.pool:
+        app.state.pool.close()
+
+
+app = FastAPI(title="docs-rag-mcp", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,33 +76,69 @@ def _classify(exc: Exception) -> str:
     return "other"
 
 
-def _url_shape(url: str) -> dict:
-    return {
-        "length": len(url),
-        "scheme_ok": url.startswith(("postgresql://", "postgres://")),
-        "at_signs": url.count("@"),
-        "has_quote_or_space": any(c in url for c in "\"' \t\r\n"),
-        "port": url.rsplit(":", 1)[-1].split("/")[0] if ":" in url else None,
-    }
-
-
 @app.get("/health/db")
 def health_db() -> dict:
     if not settings.database_url:
         raise HTTPException(status_code=503, detail="DATABASE_URL is not set")
     try:
         with psycopg.connect(settings.database_url, connect_timeout=10) as conn:
-            ext = conn.execute(
-                "select extversion from pg_extension where extname = 'vector'"
-            ).fetchone()
+            ext = conn.execute("select extversion from pg_extension where extname = 'vector'").fetchone()
+            n = conn.execute("select count(*) from chunks").fetchone()[0]
     except Exception as exc:
         raise HTTPException(
-            status_code=503,
-            detail={
-                "error": type(exc).__name__,
-                "reason": _classify(exc),
-                "url_shape": _url_shape(settings.database_url),
-            },
+            status_code=503, detail={"error": type(exc).__name__, "reason": _classify(exc)}
         )
-    return {"status": "ok", "pgvector": ext[0] if ext else None}
+    return {"status": "ok", "pgvector": ext[0] if ext else None, "chunks": n}
 
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+def _client_ip(request: Request) -> str:
+    # Behind Render's proxy the first X-Forwarded-For entry is the caller. A client can spoof
+    # it, which is why the global daily cap exists as a backstop.
+    fwd = request.headers.get("x-forwarded-for", "")
+    return fwd.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+@app.post("/ask")
+def ask(body: AskRequest, request: Request) -> dict:
+    state = request.app.state
+    if not (state.pool and state.embedder and state.llm):
+        raise HTTPException(status_code=503, detail="service not configured")
+    limited = state.limiter.check(_client_ip(request))
+    if limited:
+        msg = (
+            "Daily demo limit reached, try again tomorrow."
+            if limited == "global"
+            else "Too many requests, please wait a minute."
+        )
+        raise HTTPException(status_code=429, detail=msg)
+    try:
+        with state.pool.connection() as conn:
+            a = answer_question(conn, state.embedder, state.llm, body.question.strip())
+    except (LLMError, EmbeddingError):
+        raise HTTPException(
+            status_code=503, detail="The language model or embedding service is busy. Try again shortly."
+        )
+
+    def cite(c) -> dict:
+        return {"n": c.n, "title": c.title, "url": c.url}
+
+    seen: set[str] = set()
+    sources = []
+    for c in a.citations:
+        if c.url not in seen:
+            seen.add(c.url)
+            sources.append(cite(c))
+    return {
+        "answer": a.answer,
+        "abstained": a.abstained,
+        "reason": a.reason,
+        "sources": sources,
+        # Only suggest pages when the model judged a near-miss; for unrelated questions they are noise.
+        "closest": [cite(c) for c in a.retrieved[:3]] if a.reason == "model_not_in_docs" else [],
+        "model": a.model,
+        "timings_ms": a.timings_ms,
+    }
