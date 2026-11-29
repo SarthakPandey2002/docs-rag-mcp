@@ -1,0 +1,16 @@
+{
+  "n_questions": 32,
+  "results": [
+    {
+      "model": "gemini/gemini-embedding-2@768",
+      "hit@1": 0.781,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 0.875,
+      "embed_corpus_secs": 122.1,
+      "avg_query_ms": 516,
+      "misses_beyond_top5": []
+    }
+  ]
+}

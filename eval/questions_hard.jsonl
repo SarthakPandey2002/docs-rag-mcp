@@ -1,0 +1,30 @@
+{"id": "h01", "question": "response_model_exclude_unset", "expected_sources": ["tutorial/response-model.md"], "check_terms": ["response_model_exclude_unset"]}
+{"id": "h02", "question": "OAuth2PasswordRequestForm", "expected_sources": ["tutorial/security/simple-oauth2.md"], "check_terms": ["OAuth2PasswordRequestForm"]}
+{"id": "h03", "question": "BackgroundTasks add_task", "expected_sources": ["tutorial/background-tasks.md"], "check_terms": ["add_task"]}
+{"id": "h04", "question": "app.dependency_overrides", "expected_sources": ["advanced/testing-dependencies.md"], "check_terms": ["dependency_overrides"]}
+{"id": "h05", "question": "WebSocketDisconnect exception", "expected_sources": ["advanced/websockets.md"], "check_terms": ["WebSocketDisconnect"]}
+{"id": "h06", "question": "include_router prefix and tags", "expected_sources": ["tutorial/bigger-applications.md"], "check_terms": ["include_router"]}
+{"id": "h07", "question": "StreamingResponse for large files", "expected_sources": ["advanced/custom-response.md"], "check_terms": ["StreamingResponse"]}
+{"id": "h08", "question": "include_in_schema=False", "expected_sources": ["advanced/path-operation-advanced-configuration.md"], "check_terms": ["include_in_schema"]}
+{"id": "h09", "question": "only logged in users should be able to call this endpoint", "expected_sources": ["tutorial/security/first-steps.md", "tutorial/security/get-current-user.md"], "check_terms": ["current user"]}
+{"id": "h10", "question": "my endpoint is slow because it blocks while waiting on the database", "expected_sources": ["async.md"], "check_terms": ["blocking", "database"]}
+{"id": "h11", "question": "generate a client library for my API automatically", "expected_sources": ["advanced/generate-clients.md"], "check_terms": ["client"]}
+{"id": "h12", "question": "show that an endpoint can also return 404 in the OpenAPI docs", "expected_sources": ["advanced/additional-responses.md"], "check_terms": ["404"]}
+{"id": "h13", "question": "send a PATCH request that updates only some fields", "expected_sources": ["tutorial/body-updates.md"], "check_terms": ["PATCH"]}
+{"id": "h14", "question": "accept a list of nested objects inside the JSON body", "expected_sources": ["tutorial/body-nested-models.md"], "check_terms": ["List"]}
+{"id": "h15", "question": "restrict a value to a fixed set of allowed options", "expected_sources": ["tutorial/path-params.md", "tutorial/query-params-str-validations.md"], "check_terms": ["Enum", "predefined"]}
+{"id": "h16", "question": "attach a cookie to the response I send back", "expected_sources": ["advanced/response-cookies.md"], "check_terms": ["set_cookie"]}
+{"id": "h17", "question": "add a custom header to the response", "expected_sources": ["advanced/response-headers.md"], "check_terms": ["headers"]}
+{"id": "h18", "question": "why does my request return 422", "expected_sources": ["tutorial/handling-errors.md", "tutorial/body.md", "tutorial/query-params-str-validations.md"], "check_terms": ["422"]}
+{"id": "h19", "question": "free TLS certificate with Let's Encrypt", "expected_sources": ["deployment/https.md"], "check_terms": ["Let's Encrypt"]}
+{"id": "h20", "question": "uvicorn --workers gunicorn", "expected_sources": ["deployment/server-workers.md"], "check_terms": ["workers"]}
+{"id": "h21", "question": "Mount StaticFiles directory", "expected_sources": ["tutorial/static-files.md"], "check_terms": ["StaticFiles"]}
+{"id": "h22", "question": "asynccontextmanager lifespan function", "expected_sources": ["advanced/events.md"], "check_terms": ["asynccontextmanager"]}
+{"id": "h23", "question": "Field gt=0 with description and example for a model attribute", "expected_sources": ["tutorial/body-fields.md"], "check_terms": ["Field"]}
+{"id": "h24", "question": "UploadFile compared to bytes", "expected_sources": ["tutorial/request-files.md"], "check_terms": ["UploadFile"]}
+{"id": "h25", "question": "docstring becomes the endpoint description in the docs", "expected_sources": ["tutorial/path-operation-configuration.md"], "check_terms": ["docstring"]}
+{"id": "h26", "question": "return HTML instead of JSON", "expected_sources": ["advanced/custom-response.md"], "check_terms": ["HTMLResponse"]}
+{"id": "h27", "question": "use UUID and datetime as parameter types", "expected_sources": ["tutorial/extra-data-types.md"], "check_terms": ["UUID", "datetime"]}
+{"id": "h28", "question": "sub-dependency that depends on another dependency", "expected_sources": ["tutorial/dependencies/sub-dependencies.md"], "check_terms": ["sub-dependenc"]}
+{"id": "h29", "question": "apply a dependency to every endpoint in the whole app", "expected_sources": ["tutorial/dependencies/global-dependencies.md"], "check_terms": ["global"]}
+{"id": "h30", "question": "give the Swagger UI page a custom title and version", "expected_sources": ["tutorial/metadata.md"], "check_terms": ["title", "version"]}
