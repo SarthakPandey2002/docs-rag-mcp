@@ -41,6 +41,8 @@ def load_jsonl(path: Path) -> list[dict]:
 
 
 def key_fact_groups(q: dict, key_terms: dict) -> list[list[str]]:
+    if q.get("key_terms"):  # fresh / user sets carry their own key terms
+        return [g[0].split("|") for g in q["key_terms"]]
     if q["id"] in key_terms:
         return [g[0].split("|") for g in key_terms[q["id"]]]
     if q.get("check_terms"):  # hard set: any one of the check terms counts

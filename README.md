@@ -68,8 +68,22 @@ A question counts as a hit@k if any of the top-k chunks comes from an expected p
 
 The LLM judge is the least flattering number and probably the most honest one: in 6 of 20 sampled answers it found at least one detail the sources do not back up (for example an extra import or an example command). Some flags are nitpicks, some are real.
 
+### Does retrieval beat the base model? (closed-book vs RAG)
+
+The same model answers with and without retrieval. The fresh question set was committed to git (`7282353`) before any model saw it.
+
+| question set | closed-book (no sources) | RAG (this system) |
+|---|---|---|
+| 62 classic questions (long-standing features) | 60/62 key facts (97%) | 61/62 (98%) |
+| 12 fresh questions (recent FastAPI features, mostly 2026) | hand-graded: 2 current, 8 working-but-outdated workarounds, 2 wrong, **0 said "I don't know"** | 12/12 used the documented API, all cited |
+
+What it shows: on well-known FastAPI questions the base model is already as accurate, so retrieval mostly adds citations. The gain appears on recent features. There, closed-book never admitted uncertainty, and in 10 of 12 it missed the documented way: for example it denied that FastAPI has a body-size limit (it does: `max_body_size`) and built a hand-rolled semaphore instead of `Depends(max_concurrency=...)`. Most of its answers still *worked*, just not the current way.
+
+Caveats: only 12 fresh questions, so this is directional. The grades are the assistant's judgement calls, saved in `eval/results/fresh_manual_grades.json` for spot-checking. "Fresh" assumes the model's training predates these features (unverified). An automated key-term check had given closed-book 7/12, but it was too generous (it matched a variable named `MAX_BODY_SIZE`), so the hand-graded numbers are the ones to use.
+
 ## What I learned (including what did not work)
 
+- **Automated keyword checks flatter the base model.** My key-term check credited a closed-book answer that denied a real feature, because it contained a constant with a matching name. I only caught it by reading the answers, so I now read the answers for any headline comparison.
 - **Hybrid search did not beat vector search here.** I expected keyword + vector fusion to win. On this corpus, the embedding model alone was already near the ceiling (100% hit@3), and equal-weight fusion let the weaker keyword list pull results down. I report that as measured instead of tuning until hybrid "wins".
 - **Postgres full-text ranking is weak for identifiers.** `ts_rank` has no IDF weighting, so for `WebSocketDisconnect exception` the common word outweighed the rare identifier. A small in-process BM25 with a tokenizer that splits `snake_case` and `camelCase` cut the gap (hard hit@3 0.60 to 0.77).
 - **Half of the first answers had no usable citation.** The model skipped `[n]` markers or used fullwidth brackets. A stricter prompt, normalization of bracket variants, ignoring brackets inside code blocks, and one corrective retry brought uncited answers to 0 of 12 in a repeat test and 0 of 61 in the full eval.

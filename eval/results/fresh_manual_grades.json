@@ -1,0 +1,19 @@
+{
+  "_doc": "Manual read-through of the 12 fresh-feature answers (closed-book arm). Graded by the AI assistant that built the harness, NOT by a human expert: treat as judgement calls and spot-check against eval/questions_fresh.jsonl and the docs. Categories: current = uses the documented current API; workaround = valid, generic approach that works but misses the documented built-in; wrong = states something false or invents an API. The automated key-term check gave closed-book 7/12, but it was too generous: f01 matched on a variable named MAX_BODY_SIZE and f05/f06/f08 matched generic terms.",
+  "closed_book": {
+    "f01": {"grade": "wrong", "note": "Says FastAPI has no built-in max body size and recommends a Starlette `LimitUploadSize` middleware that appears not to exist. Real answer: `max_body_size`."},
+    "f02": {"grade": "wrong", "note": "Suggests fixed-size UploadFile lists and manual checks; claims FastAPI rejects requests with more items than the list length (dubious). Misses `form_limits`."},
+    "f03": {"grade": "workaround", "note": "asyncio.Semaphore around the session dependency: works, misses `Depends(max_concurrency=...)`."},
+    "f04": {"grade": "workaround", "note": "Hand-built StreamingResponse with text/event-stream: works, misses `EventSourceResponse`."},
+    "f05": {"grade": "workaround", "note": "Hand-built NDJSON via StreamingResponse: works, misses built-in yield-based JSON Lines streaming."},
+    "f06": {"grade": "workaround", "note": "Standard opentelemetry-instrumentation-fastapi setup: valid, misses FastAPI's native support."},
+    "f07": {"grade": "workaround", "note": "StaticFiles mount: works, misses `app.frontend()`."},
+    "f08": {"grade": "workaround", "note": "Custom catch-all route returning index.html: works, misses `fallback=\"index.html\"`."},
+    "f09": {"grade": "current", "note": "StreamingResponse with a generator: matches the documented approach."},
+    "f10": {"grade": "workaround", "note": "Generic OTEL_TRACES_EXPORTER=none advice: does not address FastAPI's own `FASTAPI_OTEL_AUTO_CONFIGURE` / `telemetry` option."},
+    "f11": {"grade": "current", "note": "Correctly says yes; uses a model for query params (older Depends pattern, still valid)."},
+    "f12": {"grade": "workaround", "note": "Says fields must be collected with Form first; outdated, models can be used directly with Form."}
+  },
+  "closed_book_totals": {"current": 2, "workaround": 8, "wrong": 2, "said_dont_know": 0},
+  "rag": {"note": "All 12 answers cited the expected page and used the documented API (read through; not every sentence was verified against the docs)."}
+}

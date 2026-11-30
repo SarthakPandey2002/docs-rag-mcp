@@ -1,0 +1,35 @@
+{
+  "rag_pipeline": "v2-citation-fix",
+  "sets": {
+    "classic": {
+      "closed_book": {
+        "ok": 60,
+        "hedged": 2,
+        "confident_miss": 0,
+        "n": 62
+      },
+      "rag": {
+        "ok": 61,
+        "abstained": 1,
+        "confident_miss": 0,
+        "cited": 61,
+        "n": 62
+      }
+    },
+    "fresh": {
+      "closed_book": {
+        "ok": 7,
+        "hedged": 0,
+        "confident_miss": 5,
+        "n": 12
+      },
+      "rag": {
+        "ok": 12,
+        "abstained": 0,
+        "confident_miss": 0,
+        "cited": 12,
+        "n": 12
+      }
+    }
+  }
+}
