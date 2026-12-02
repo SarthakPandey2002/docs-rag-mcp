@@ -10,7 +10,7 @@ Ask questions about the **FastAPI documentation** and get answers that cite the 
 
 1. **Answers with citations.** Retrieves the most relevant passages, has an LLM answer using only those, and links every answer to the real doc sections.
 2. **Says "not in the docs" instead of guessing.** Two layers: a similarity cutoff for unrelated questions, and the model's own verdict for near-misses.
-3. **Optional web fallback** for FastAPI questions the docs do not cover, clearly labeled as web-sourced (needs a Tavily key; off by default).
+3. **Web fallback** for FastAPI questions the docs do not cover (for example rate limiting), clearly labeled as web-sourced. It is enabled on the live demo; locally it needs a Tavily key and is off without one.
 4. **MCP server** with two tools, `search_fastapi_docs` and `get_docs_page`, usable from any MCP client.
 5. **An eval harness**, so every change is measured instead of assumed.
 
