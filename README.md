@@ -76,8 +76,11 @@ The same model answers with and without retrieval. The fresh question set was co
 |---|---|---|
 | 62 classic questions (long-standing features) | 60/62 key facts (97%) | 61/62 (98%) |
 | 12 fresh questions (recent FastAPI features, mostly 2026) | hand-graded: 2 current, 8 working-but-outdated workarounds, 2 wrong, **0 said "I don't know"** | 12/12 used the documented API, all cited |
+| 10 questions written by the project owner (newcomer wording, e.g. "how to use try catch in fastapi") | key-term check 8/9; on reading, the upload-limit answer was a hand-rolled workaround | 8/9, all cited; used the built-in upload limit; refused rate limiting (not in the docs) |
 
 What it shows: on well-known FastAPI questions the base model is already as accurate, so retrieval mostly adds citations. The gain appears on recent features. There, closed-book never admitted uncertainty, and in 10 of 12 it missed the documented way: for example it denied that FastAPI has a body-size limit (it does: `max_body_size`) and built a hand-rolled semaphore instead of `Depends(max_concurrency=...)`. Most of its answers still *worked*, just not the current way.
+
+The owner's own questions were mostly about well-known topics, so both arms did about equally well, as with the classic set. Two cases are worth noting. For rate limiting, which the docs never mention, the closed-book model was **more helpful** (it suggested the `slowapi` library) while docs-only RAG could only refuse; the optional web fallback exists for exactly this, and in a separate live test it answered from cited web sources. For "how to implement authorization", retrieval never found the docs' OAuth2 scopes page, even with the typo fixed: users say "authorization" or "roles", the docs say "scopes". Query rewriting is the usual fix and is a natural next step. Hand notes: `eval/results/user_manual_grades.json`.
 
 Caveats: only 12 fresh questions, so this is directional. The grades are the assistant's judgement calls, saved in `eval/results/fresh_manual_grades.json` for spot-checking. "Fresh" assumes the model's training predates these features (unverified). An automated key-term check had given closed-book 7/12, but it was too generous (it matched a variable named `MAX_BODY_SIZE`), so the hand-graded numbers are the ones to use.
 
@@ -99,7 +102,8 @@ Caveats: only 12 fresh questions, so this is directional. The grades are the ass
 - **One corpus** (FastAPI docs, English). Nothing here shows it generalizes to other documentation.
 - **Free-tier capacity:** roughly 8 to 12 fresh questions per minute across all users, a 400/day cap on `/ask`, and a 250/day cap on MCP searches. Cold starts take about a minute.
 - **The MCP endpoint has no authentication.** It is read-only and rate-limited, but anyone with the URL can use it.
-- **The web fallback has unit tests with fake search results but has not been run against live web search** in the evaluations above.
+- **The web fallback is not part of the evaluations above.** It has unit tests and was checked by hand against live Tavily search (a rate-limiting question got a cited, clearly labeled web answer; an unrelated question was still refused), but it has no scored eval.
+- **Vocabulary gaps:** questions phrased in the user's terms (for example "authorization" instead of "scopes") can miss the right page.
 - **One known false refusal** (a JWT/password-hashing question), caused by the model being stricter than needed even though retrieval was perfect.
 
 ## Run it locally

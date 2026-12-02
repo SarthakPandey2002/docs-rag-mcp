@@ -99,10 +99,14 @@ def main() -> int:
         stats = {"closed_book": dict(ok=0, hedged=0, confident_miss=0, n=0),
                  "rag": dict(ok=0, abstained=0, confident_miss=0, cited=0, n=0)}
         rows = []
+        refusal_rows = []  # questions whose honest answer is "the docs do not cover this"
         for q in qs:
             groups = key_fact_groups(q, key_terms)
             c, r = cb.get(q["id"]), rag.get(q["id"])
             if not c or "error" in c or not r or "error" in r:
+                continue
+            if q.get("expect_refusal"):
+                refusal_rows.append((q, bool(HEDGE_RE.search(c["answer"][:400])), r["abstained"], c, r))
                 continue
             c_ok = has_key_facts(c["answer"], groups)
             c_hedge = bool(HEDGE_RE.search(c["answer"][:400]))
@@ -124,6 +128,12 @@ def main() -> int:
             for q, c_ok, c_hedge, r_ok, r_abs, c, r in rows:
                 print(f"    {q['id']}: closed-book {'OK' if c_ok else ('hedged' if c_hedge else 'MISS')} | "
                       f"RAG {'OK' if r_ok else ('refused' if r_abs else 'MISS')} | {q['question'][:62]}")
+        for q, c_hedge, r_abs, c, r in refusal_rows:
+            print(f"    {q['id']} (docs do not cover this): closed-book {'hedged' if c_hedge else 'answered anyway'} | "
+                  f"RAG {'refused' if r_abs else 'answered'} | {q['question'][:50]}")
+            review += [f"\n### {q['id']} (expects a refusal): {q['question']}\n",
+                       f"**closed-book** (hedged: {c_hedge}):\n\n{c['answer'][:900]}\n",
+                       f"**RAG** (refused: {r_abs}):\n\n{r['answer'][:600]}\n"]
         review.append(f"\n## {name}\n")
         for q, c_ok, c_hedge, r_ok, r_abs, c, r in rows:
             if name == "classic" and c_ok and r_ok:

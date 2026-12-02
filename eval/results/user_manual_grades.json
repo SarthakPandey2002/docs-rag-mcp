@@ -1,0 +1,13 @@
+{
+  "_doc": "Read-through of the project owner's 10 questions (closed-book vs RAG). Graded by the AI assistant, not a human expert. Only the questions where the arms differed or the automated check looked doubtful were read in full; the rest passed the key-term check and are marked 'not hand-read'.",
+  "u01": {"closed_book": "pass (not hand-read)", "rag": "pass (not hand-read)"},
+  "u02": {"closed_book": "pass (not hand-read)", "rag": "pass (not hand-read)"},
+  "u03": {"closed_book": "generic role-check dependency; reasonable, never mentions OAuth2 scopes", "rag": "generic role-check dependency citing the basic OAuth2 pages; the role-check step goes beyond its sources. Retrieval never surfaced the scopes page, even with the typo fixed: users say 'authorization/roles', the docs say 'scopes' (vocabulary gap)."},
+  "u04": {"closed_book": "pass (not hand-read)", "rag": "pass (not hand-read)"},
+  "u05": {"closed_book": "pass (not hand-read)", "rag": "pass (not hand-read)"},
+  "u06": {"closed_book": "pass (not hand-read)", "rag": "pass (not hand-read)"},
+  "u07": {"closed_book": "reasonable general overview (PostgreSQL, SQLite, MySQL, MongoDB)", "rag": "reasonable and stays within the docs (SQLite for development, PostgreSQL for production, via SQLModel/SQLAlchemy)"},
+  "u08": {"closed_book": "workaround: hand-rolled chunk counting for the size limit. The automated check falsely passed it because it mentions NGINX's client_max_body_size.", "rag": "current: upload with UploadFile plus FastAPI's built-in max_body_size (413 on overflow)"},
+  "u09": {"closed_book": "pass (not hand-read)", "rag": "pass (not hand-read)"},
+  "u10": {"closed_book": "more helpful: recommends the real slowapi library (the docs never mention rate limiting)", "rag": "docs-only pipeline refused honestly. With the web fallback enabled (separate live test, not part of this eval), it answered from web sources with citations and a not-in-the-docs notice."}
+}

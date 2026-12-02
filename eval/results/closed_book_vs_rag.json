@@ -30,6 +30,21 @@
         "cited": 12,
         "n": 12
       }
+    },
+    "user": {
+      "closed_book": {
+        "ok": 8,
+        "hedged": 0,
+        "confident_miss": 1,
+        "n": 9
+      },
+      "rag": {
+        "ok": 8,
+        "abstained": 0,
+        "confident_miss": 1,
+        "cited": 9,
+        "n": 9
+      }
     }
   }
 }
