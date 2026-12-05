@@ -83,3 +83,14 @@ def test_rate_limiter_per_ip_and_global():
     assert rl.check("1.1.1.1") == "ip"
     assert rl.check("2.2.2.2") is None  # third allowed request overall
     assert rl.check("3.3.3.3") == "global"
+
+
+def test_rate_limiter_cleanup_drops_stale_ips(monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr("app.ratelimit.time.time", lambda: clock[0])
+    rl = RateLimiter(global_per_day=10**9)
+    for i in range(5001):  # one request each from 5,001 different IPs
+        rl.check(f"10.0.{i // 256}.{i % 256}")
+    clock[0] += 120  # two minutes later every one of those windows is stale
+    rl.check("9.9.9.9")  # crosses the 5,000 threshold and triggers the cleanup
+    assert set(rl._hits) == {"9.9.9.9"}
