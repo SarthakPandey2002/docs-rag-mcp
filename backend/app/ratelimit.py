@@ -33,5 +33,5 @@ class RateLimiter:
             window.append(now)
             self._day_count += 1
             if len(self._hits) > 5000:  # bound memory
-                self._hits = defaultdict(deque, {k: v for k, v in self._hits.items() if v})
+                self._hits = defaultdict(deque, {k: v for k, v in self._hits.items() if v and now - v[-1]<=60})
             return None
